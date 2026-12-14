@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aimsir Grant Radar</title>
+<meta name="description" content="A weekly funding radar for The Aimsir Foundation, built and run by a team of eight AI agents.">
+<style>
+:root{
+  --bg:#f6f7f9;--card:#fff;--ink:#14213d;--muted:#5b6475;--line:#dfe3ea;--brand:#0b3d91;
+  --t1:#157347;--t1bg:#e3f4ea;--t2:#8a5a00;--t2bg:#fff1d6;--t3:#0b5394;--t3bg:#e0eefb;--t4:#59606e;--t4bg:#eceef2;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#0e1420;--card:#161e2e;--ink:#e9eef7;--muted:#a3adc0;--line:#2a3550;--brand:#7fb0ff;
+  --t1:#6fd39a;--t1bg:#14301f;--t2:#f2c15c;--t2bg:#33270a;--t3:#8cc4ff;--t3bg:#10283f;--t4:#b4bbc9;--t4bg:#232b3c}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+header{background:linear-gradient(135deg,#0b3d91,#14213d);color:#fff;padding:40px 0 32px}
+header h1{margin:0 0 6px;font-size:clamp(1.7rem,4vw,2.4rem)}
+header p{margin:0;max-width:720px;opacity:.92}
+.pill{display:inline-block;font-size:.8rem;border:1px solid rgba(255,255,255,.5);border-radius:99px;padding:2px 10px;margin-bottom:12px}
+section{margin:28px 0}
+h2{font-size:1.3rem;margin:0 0 12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:-22px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.stat b{display:block;font-size:1.9rem;line-height:1.1;color:var(--brand)}
+.stat span{color:var(--muted);font-size:.9rem}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.filters button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 14px;font:inherit;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}
+.cards{display:grid;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:14px 16px}
+.card.t1{--c:var(--t1)}.card.t2{--c:var(--t2)}.card.t3{--c:var(--t3)}.card.t4{--c:var(--t4)}
+.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:4px}
+.tag{font-size:.75rem;font-weight:600;border-radius:6px;padding:2px 8px}
+.tag.t1{background:var(--t1bg);color:var(--t1)}.tag.t2{background:var(--t2bg);color:var(--t2)}
+.tag.t3{background:var(--t3bg);color:var(--t3)}.tag.t4{background:var(--t4bg);color:var(--t4)}
+.tag.plain{background:var(--t4bg);color:var(--t4)}
+.card h3{margin:2px 0 0;font-size:1.05rem}
+.card .opp{color:var(--muted);margin:0 0 8px}
+dl{display:grid;grid-template-columns:130px 1fr;gap:4px 12px;margin:0;font-size:.93rem}
+dt{color:var(--muted)}dd{margin:0}
+.days{font-weight:700}
+.agents{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.agent{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.agent b{display:block;color:var(--brand)}
+.agent span{font-size:.92rem;color:var(--muted)}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.flow div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:.9rem}
+.note{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:12px 16px;color:var(--muted);font-size:.92rem}
+footer{padding:24px 0 40px;color:var(--muted);font-size:.85rem}
+a{color:var(--brand)}
+@media (max-width:560px){dl{grid-template-columns:1fr}dt{margin-top:6px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <span class="pill">The Aimsir Foundation · Inspiring the skies, changing lives.</span>
+  <h1>Aimsir Grant Radar</h1>
+  <p>A small nonprofit cannot read every federal notice, foundation page and county program by hand. This radar scans them, ranks the few that fit, and shows what is open, what is next, and what to ignore. It is built and run by a team of eight AI agents.</p>
+</div></header>
+
+<main class="wrap">
+  <div class="stats" id="stats"></div>
+
+  <section aria-labelledby="pipe">
+    <h2 id="pipe">Funding pipeline</h2>
+    <p class="note" id="asof"></p>
+    <div class="filters" id="filters" role="group" aria-label="Filter by tier"></div>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section aria-labelledby="team">
+    <h2 id="team">The agent team</h2>
+    <div class="flow" aria-label="How a weekly scan flows">
+      <div>1. Scan federal, state, local and industry sources</div>→
+      <div>2. Vet eligibility and fit</div>→
+      <div>3. Rank into tiers</div>→
+      <div>4. Weekly report to the Executive Director</div>→
+      <div>5. Human decides. Agents never submit or contact anyone.</div>
+    </div>
+    <div class="agents" id="agents"></div>
+  </section>
+
+  <section>
+    <p class="note"><b>Human in the loop.</b> Every agent drafts or advises only. Nothing is submitted, sent or booked without the Executive Director's explicit approval. Internal readiness details and next-step notes are kept off this public page.</p>
+  </section>
+</main>
+
+<footer><div class="wrap">Data: Grants.gov records and funder websites, vetted by the agent team. Eligibility calls marked "Likely" or "Possible" are unverified until the full guidelines are read. Not legal or financial advice.</div></footer>
+
+<script src="data.js"></script>
+<script>
+(function(){
+  var D = window.AIMSIR, rows = D.rows, tiers = {1:"Pursue now",2:"Prepare for next cycle",3:"Watch / partner route",4:"Low fit / relationship only"};
+  var today = new Date(); today.setHours(0,0,0,0);
+  function daysLeft(s){ if(!s) return null; var p=s.split("-"); var d=new Date(+p[0],+p[1]-1,+p[2]); return Math.round((d-today)/864e5); }
+  function el(tag, cls, text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
+
+  // stats
+  var open = rows.filter(function(r){ return daysLeft(r.d)!==null && daysLeft(r.d)>=0; });
+  var stats = [[D.scan.raw,"federal records scanned in the baseline"],[D.scan.federalKept,"federal items kept after triage"],[D.scan.ranked,"funders vetted and ranked"],[open.length,"with a confirmed open deadline"]];
+  var sEl = document.getElementById("stats");
+  stats.forEach(function(s){ var d=el("div","stat"); d.appendChild(el("b",null,String(s[0]))); d.appendChild(el("span",null,s[1])); sEl.appendChild(d); });
+
+  document.getElementById("asof").textContent = "Last verified " + D.verified + ". Showing " + D.scan.shown + " of " + D.scan.ranked + " ranked funders (one entry withheld pending a conflict-of-interest review). Days left are calculated live from confirmed deadlines.";
+
+  // filters
+  var current = 0, fEl = document.getElementById("filters");
+  function mkBtn(label, v){ var b=el("button",null,label); b.type="button"; b.setAttribute("aria-pressed", v===current); b.onclick=function(){ current=v; render(); }; return b; }
+
+  function card(r){
+    var c = el("article","card t"+r.t), top = el("div","top");
+    top.appendChild(el("span","tag t"+r.t,tiers[r.t])); top.appendChild(el("span","tag plain",r.lvl)); top.appendChild(el("span","tag plain","Fit: "+r.fit));
+    c.appendChild(top); c.appendChild(el("h3",null,r.f)); c.appendChild(el("p","opp",r.o + (r.n ? " · " + r.n : "")));
+    var dl = el("dl"), dl2 = daysLeft(r.d);
+    function row(k,v,cls){ dl.appendChild(el("dt",null,k)); dl.appendChild(el("dd",cls,v)); }
+    row("Status", r.s);
+    row("Window", r.w + (dl2!==null ? (dl2>=0 ? "  (" + dl2 + " days left)" : "  (closed)") : ""), dl2!==null?"days":null);
+    row("Award range", r.a); row("Aimsir eligibility", r.e); row("Why it fits", r.why);
+    c.appendChild(dl); return c;
+  }
+  function render(){
+    fEl.innerHTML=""; fEl.appendChild(mkBtn("All ("+rows.length+")",0));
+    [1,2,3,4].forEach(function(t){ fEl.appendChild(mkBtn(tiers[t]+" ("+rows.filter(function(r){return r.t===t}).length+")",t)); });
+    var cEl=document.getElementById("cards"); cEl.innerHTML="";
+    rows.filter(function(r){ return !current || r.t===current; }).forEach(function(r){ cEl.appendChild(card(r)); });
+  }
+  render();
+
+  var aEl = document.getElementById("agents");
+  D.agents.forEach(function(a){ var d=el("div","agent"); d.appendChild(el("b",null,a[0])); d.appendChild(el("span",null,a[1])); aEl.appendChild(d); });
+})();
+</script>
+</body>
+</html>
